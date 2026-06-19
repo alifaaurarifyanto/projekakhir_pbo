@@ -4,15 +4,14 @@ using System.Text;
 
 namespace projekakhir_pbo.Models
 {
-    public class Users
+    public class User
     {
-        public int IdUsers { get; set; }
-        public int IdRole { get; set; }
-        public string NamaLengkap { get; set; }
-        public string Email { get; set; }
-        public string NoHp { get; set; }
+        public int IdUser { get; set; }
         public string Username { get; set; }
         public string Password { get; set; }
+        public int IdRole { get; set; }
+        public string NamaRole { get; set; }
+        public string NamaLengkap { get; set; }
     }
-
 }
+

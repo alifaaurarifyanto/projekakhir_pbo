@@ -11,5 +11,5 @@ namespace projekakhir_pbo.Models
         public string JenisTanaman { get; set; }
         public int UmurPanenHari { get; set; }
     }
-
 }
+

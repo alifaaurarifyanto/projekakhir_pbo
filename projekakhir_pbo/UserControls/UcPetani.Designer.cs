@@ -1,71 +1,152 @@
-﻿namespace projekakhir_pbo.UserControls
+﻿namespace projekakhir_pbo.UserControls 
 {
     partial class UcPetani
     {
-        private System.ComponentModel.IContainer components = null;
-        private Label lblTitle;
-        private TextBox txtNama;
-        private TextBox txtAlamat;
-        private Button btnTambah;
-        private Button btnHapus;
-        private Button btnUpdate;
-        private DataGridView dataGridView1;
+        private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.TextBox txtNama;
+        private System.Windows.Forms.TextBox txtAlamat;
+        private System.Windows.Forms.TextBox txtNoHp;
+        private System.Windows.Forms.Button btnTambah;
+        private System.Windows.Forms.Button btnEdit;
+        private System.Windows.Forms.Button btnHapus;
+        private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.ComboBox cmbKelurahan;
+        private System.Windows.Forms.ComboBox cmbKecamatan;
 
         private void InitializeComponent()
         {
-            this.lblTitle = new Label();
-            this.txtNama = new TextBox();
-            this.txtAlamat = new TextBox();
-            this.btnTambah = new Button();
-            this.btnHapus = new Button();
-            this.btnUpdate = new Button();
-            this.dataGridView1 = new DataGridView();
-
-            // Label Title
-            this.lblTitle.Text = "Data Petani";
-            this.lblTitle.Font = new Font("Segoe UI", 14, FontStyle.Bold);
-            this.lblTitle.Location = new Point(20, 20);
-            this.lblTitle.AutoSize = true;
-
-            // TextBox Nama
-            this.txtNama.PlaceholderText = "Nama Petani";
-            this.txtNama.Location = new Point(20, 60);
-            this.txtNama.Width = 200;
-
-            // TextBox Alamat
-            this.txtAlamat.PlaceholderText = "Alamat Petani";
-            this.txtAlamat.Location = new Point(20, 100);
-            this.txtAlamat.Width = 200;
-
-            // Button Tambah
-            this.btnTambah.Text = "Tambah";
-            this.btnTambah.Location = new Point(250, 60);
-            this.btnTambah.Click += new EventHandler(this.btnTambah_Click);
-
-            // Button Update
-            this.btnUpdate.Text = "Update";
-            this.btnUpdate.Location = new Point(250, 100);
-            this.btnUpdate.Click += new EventHandler(this.btnUpdate_Click);
-
-            // Button Hapus
-            this.btnHapus.Text = "Hapus";
-            this.btnHapus.Location = new Point(250, 140);
-            this.btnHapus.Click += new EventHandler(this.btnHapus_Click);
-
-            // DataGridView
-            this.dataGridView1.Location = new Point(20, 180);
-            this.dataGridView1.Size = new Size(500, 250);
-            this.dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
-            // UserControl
-            this.Controls.Add(lblTitle);
-            this.Controls.Add(txtNama);
-            this.Controls.Add(txtAlamat);
-            this.Controls.Add(btnTambah);
-            this.Controls.Add(btnUpdate);
-            this.Controls.Add(btnHapus);
-            this.Controls.Add(dataGridView1);
-            this.Size = new Size(600, 450);
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            dataGridView1 = new DataGridView();
+            txtNama = new TextBox();
+            txtAlamat = new TextBox();
+            txtNoHp = new TextBox();
+            btnTambah = new Button();
+            btnEdit = new Button();
+            btnHapus = new Button();
+            cmbKelurahan = new ComboBox();
+            lblTitle = new Label();
+            cmbKecamatan = new ComboBox();
+            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
+            SuspendLayout();
+            // 
+            // dataGridView1
+            // 
+            dataGridView1.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dataGridView1.ColumnHeadersHeight = 29;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = SystemColors.Window;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle1.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dataGridView1.DefaultCellStyle = dataGridViewCellStyle1;
+            dataGridView1.Location = new Point(20, 177);
+            dataGridView1.Name = "dataGridView1";
+            dataGridView1.RowHeadersWidth = 51;
+            dataGridView1.Size = new Size(916, 394);
+            dataGridView1.TabIndex = 1;
+            dataGridView1.CellContentClick += dataGridView1_CellContentClick;
+            // 
+            // txtNama
+            // 
+            txtNama.Location = new Point(20, 50);
+            txtNama.Name = "txtNama";
+            txtNama.PlaceholderText = "Nama Petani";
+            txtNama.Size = new Size(143, 27);
+            txtNama.TabIndex = 2;
+            // 
+            // txtAlamat
+            // 
+            txtAlamat.Location = new Point(20, 80);
+            txtAlamat.Name = "txtAlamat";
+            txtAlamat.PlaceholderText = "Alamat";
+            txtAlamat.Size = new Size(143, 27);
+            txtAlamat.TabIndex = 3;
+            // 
+            // txtNoHp
+            // 
+            txtNoHp.Location = new Point(20, 143);
+            txtNoHp.Name = "txtNoHp";
+            txtNoHp.PlaceholderText = "No HP";
+            txtNoHp.Size = new Size(143, 27);
+            txtNoHp.TabIndex = 4;
+            // 
+            // btnTambah
+            // 
+            btnTambah.BackColor = Color.White;
+            btnTambah.Location = new Point(250, 50);
+            btnTambah.Name = "btnTambah";
+            btnTambah.Size = new Size(94, 27);
+            btnTambah.TabIndex = 5;
+            btnTambah.Text = "Tambah";
+            btnTambah.UseVisualStyleBackColor = false;
+            btnTambah.Click += btnTambah_Click;
+            // 
+            // btnEdit
+            // 
+            btnEdit.BackColor = Color.White;
+            btnEdit.Location = new Point(250, 80);
+            btnEdit.Name = "btnEdit";
+            btnEdit.Size = new Size(94, 27);
+            btnEdit.TabIndex = 6;
+            btnEdit.Text = "Edit";
+            btnEdit.UseVisualStyleBackColor = false;
+            btnEdit.Click += btnEdit_Click;
+            // 
+            // btnHapus
+            // 
+            btnHapus.BackColor = Color.White;
+            btnHapus.Location = new Point(250, 110);
+            btnHapus.Name = "btnHapus";
+            btnHapus.Size = new Size(94, 27);
+            btnHapus.TabIndex = 7;
+            btnHapus.Text = "Hapus";
+            btnHapus.UseVisualStyleBackColor = false;
+            btnHapus.Click += btnHapus_Click;
+            // 
+            // cmbKelurahan
+            // 
+            cmbKelurahan.Location = new Point(20, 109);
+            cmbKelurahan.Name = "cmbKelurahan";
+            cmbKelurahan.Size = new Size(200, 28);
+            cmbKelurahan.TabIndex = 0;
+            // 
+            // lblTitle
+            // 
+            lblTitle.Dock = DockStyle.Top;
+            lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblTitle.Location = new Point(0, 0);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(1111, 47);
+            lblTitle.TabIndex = 0;
+            lblTitle.Text = "Data Petani";
+            lblTitle.Click += lblTitle_Click;
+            // 
+            // cmbKecamatan
+            // 
+            cmbKecamatan.Location = new Point(20, 109);
+            cmbKecamatan.Name = "cmbKecamatan";
+            cmbKecamatan.Size = new Size(200, 28);
+            cmbKecamatan.TabIndex = 0;
+            // 
+            // UcPetani
+            // 
+            BackColor = Color.ForestGreen;
+            Controls.Add(cmbKelurahan);
+            Controls.Add(lblTitle);
+            Controls.Add(dataGridView1);
+            Controls.Add(txtNama);
+            Controls.Add(txtAlamat);
+            Controls.Add(txtNoHp);
+            Controls.Add(btnTambah);
+            Controls.Add(btnEdit);
+            Controls.Add(btnHapus);
+            Name = "UcPetani";
+            Size = new Size(1111, 616);
+            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
     }
 }

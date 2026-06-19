@@ -8,9 +8,13 @@ namespace projekakhir_pbo.Models
     {
         public int IdLahan { get; set; }
         public int IdPetani { get; set; }
+        public int IdAlamat { get; set; }
+        public string NamaPetani { get; set; }
+        public string Kelurahan { get; set; }
         public string NamaLahan { get; set; }
         public decimal LuasLahan { get; set; }
-        public int IdAlamat { get; set; }
-    }
+        public string Jalan { get; set; }
 
+    }
 }
+

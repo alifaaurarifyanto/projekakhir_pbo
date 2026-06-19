@@ -1,47 +1,72 @@
 ﻿using Npgsql;
 using projekakhir_pbo.Models;
+using projekakhir_pbo.Repositories;
 using System;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting;
 
 namespace projekakhir_pbo.UserControls
 {
     public partial class UcPanen : UserControl
     {
+        private readonly PanenRepository _repo;
+
         public UcPanen()
         {
             InitializeComponent();
+            _repo = new PanenRepository(Database.ConnString);
             LoadComboBox();
             LoadData();
-            LoadChart();
+            this.BackColor = Color.ForestGreen;
+        }
+        
+        public UcPanen(int roleId) : this()
+        {
+            if (roleId == 2) // Manager → hanya view
+            {
+                btnTambah.Visible = false;
+                btnUpdate.Visible = false;
+                btnHapus.Visible = false;
+                btnLog.Visible = false;
+                dtTanggal.Visible = false;
+                txtKualitas.Visible = false;
+                txtHasil.Visible = false;
+                cbPetani.Visible = false;
+                cbTanaman.Visible = false;
+            }
+            else if (roleId == 3) // Staff
+            {
+                btnHapus.Visible = false;
+            }
         }
 
         private void LoadComboBox()
         {
+            // Petani
             using (var conn = new NpgsqlConnection(Database.ConnString))
             {
                 conn.Open();
-
-                // Lahan
-                string sqlLahan = "SELECT id_lahan, nama_lahan FROM lahan";
-                using (var cmd = new NpgsqlCommand(sqlLahan, conn))
-                using (var reader = cmd.ExecuteReader())
+                string sqlPetani = "SELECT id_petani, nama_petani FROM petani";
+                using (var da = new NpgsqlDataAdapter(sqlPetani, conn))
                 {
                     DataTable dt = new DataTable();
-                    dt.Load(reader);
-                    cbLahan.DataSource = dt;
-                    cbLahan.DisplayMember = "nama_lahan";
-                    cbLahan.ValueMember = "id_lahan";
+                    da.Fill(dt);
+                    cbPetani.DataSource = dt;
+                    cbPetani.DisplayMember = "nama_petani";
+                    cbPetani.ValueMember = "id_petani";
                 }
+            }
 
-                // Tanaman
+            // Tanaman
+            using (var conn = new NpgsqlConnection(Database.ConnString))
+            {
+                conn.Open();
                 string sqlTanaman = "SELECT id_tanaman, nama_tanaman FROM tanaman";
-                using (var cmd = new NpgsqlCommand(sqlTanaman, conn))
-                using (var reader = cmd.ExecuteReader())
+                using (var da = new NpgsqlDataAdapter(sqlTanaman, conn))
                 {
                     DataTable dt = new DataTable();
-                    dt.Load(reader);
+                    da.Fill(dt);
                     cbTanaman.DataSource = dt;
                     cbTanaman.DisplayMember = "nama_tanaman";
                     cbTanaman.ValueMember = "id_tanaman";
@@ -51,121 +76,85 @@ namespace projekakhir_pbo.UserControls
 
         private void LoadData()
         {
-            using (var conn = new NpgsqlConnection(Database.ConnString))
-            {
-                conn.Open();
-                string sql = @"SELECT p.id_panen, l.nama_lahan, t.nama_tanaman, 
-                                      p.tanggal_panen, p.hasil_panen_kg, p.kualitas
-                               FROM panen p
-                               JOIN lahan l ON p.id_lahan = l.id_lahan
-                               JOIN tanaman t ON p.id_tanaman = t.id_tanaman";
-                using (var cmd = new NpgsqlCommand(sql, conn))
-                using (var reader = cmd.ExecuteReader())
-                {
-                    DataTable dt = new DataTable();
-                    dt.Load(reader);
-                    dataGridView1.DataSource = dt;
-                }
-            }
+            var list = _repo.GetAll();   // ✅ panggil repository
+            dataGridView1.DataSource = list;
+
+            if (dataGridView1.Columns.Contains("IdPanen"))
+                dataGridView1.Columns["IdPanen"].Visible = false;
+            if (dataGridView1.Columns.Contains("IdPetani"))
+                dataGridView1.Columns.Remove("IdPetani");
+            if (dataGridView1.Columns.Contains("IdTanaman"))
+                dataGridView1.Columns.Remove("IdTanaman");
+
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView1.ReadOnly = true;
         }
 
         private void btnTambah_Click(object sender, EventArgs e)
         {
-            using (var conn = new NpgsqlConnection(Database.ConnString))
+            var panen = new Panen
             {
-                conn.Open();
-                string sql = @"INSERT INTO panen (id_lahan, id_tanaman, tanggal_panen, hasil_panen_kg, kualitas) 
-                               VALUES (@lahan, @tanaman, @tanggal, @hasil, @kualitas)";
-                using (var cmd = new NpgsqlCommand(sql, conn))
-                {
-                    cmd.Parameters.AddWithValue("@lahan", cbLahan.SelectedValue);
-                    cmd.Parameters.AddWithValue("@tanaman", cbTanaman.SelectedValue);
-                    cmd.Parameters.AddWithValue("@tanggal", dtTanggal.Value);
-                    cmd.Parameters.AddWithValue("@hasil", Convert.ToInt32(txtHasil.Text));
-                    cmd.Parameters.AddWithValue("@kualitas", txtKualitas.Text);
-                    cmd.ExecuteNonQuery();
-                }
-            }
+                IdPetani = Convert.ToInt32(cbPetani.SelectedValue),
+                IdTanaman = Convert.ToInt32(cbTanaman.SelectedValue),
+                TanggalPanen = dtTanggal.Value,
+                HasilPanenKg = Convert.ToDecimal(txtHasil.Text),
+                Kualitas = txtKualitas.Text
+            };
+            _repo.Add(panen);
             LoadData();
-            LoadChart();
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (dataGridView1.SelectedRows.Count > 0)
+            if (dataGridView1.CurrentRow != null)
             {
-                int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id_panen"].Value);
-                using (var conn = new NpgsqlConnection(Database.ConnString))
-                {
-                    conn.Open();
-                    string sql = @"UPDATE panen 
-                                   SET id_lahan=@lahan, id_tanaman=@tanaman, tanggal_panen=@tanggal, 
-                                       hasil_panen_kg=@hasil, kualitas=@kualitas
-                                   WHERE id_panen=@id";
-                    using (var cmd = new NpgsqlCommand(sql, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@lahan", cbLahan.SelectedValue);
-                        cmd.Parameters.AddWithValue("@tanaman", cbTanaman.SelectedValue);
-                        cmd.Parameters.AddWithValue("@tanggal", dtTanggal.Value);
-                        cmd.Parameters.AddWithValue("@hasil", Convert.ToInt32(txtHasil.Text));
-                        cmd.Parameters.AddWithValue("@kualitas", txtKualitas.Text);
-                        cmd.Parameters.AddWithValue("@id", id);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
+                var panen = (Panen)dataGridView1.CurrentRow.DataBoundItem;
+
+                panen.IdPetani = Convert.ToInt32(cbPetani.SelectedValue);
+                panen.IdTanaman = Convert.ToInt32(cbTanaman.SelectedValue);
+                panen.TanggalPanen = dtTanggal.Value;
+                panen.HasilPanenKg = Convert.ToDecimal(txtHasil.Text);
+                panen.Kualitas = txtKualitas.Text;
+
+                _repo.Update(panen);
                 LoadData();
-                LoadChart();
             }
         }
 
         private void btnHapus_Click(object sender, EventArgs e)
         {
-            if (dataGridView1.SelectedRows.Count > 0)
+            if (dataGridView1.CurrentRow != null)
             {
-                int id = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["id_panen"].Value);
-                using (var conn = new NpgsqlConnection(Database.ConnString))
-                {
-                    conn.Open();
-                    string sql = "DELETE FROM panen WHERE id_panen=@id";
-                    using (var cmd = new NpgsqlCommand(sql, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@id", id);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
+                var panen = (Panen)dataGridView1.CurrentRow.DataBoundItem;
+                _repo.Delete(panen.IdPanen);
                 LoadData();
-                LoadChart();
             }
         }
 
-        private void LoadChart()
+        private void LoadPanen()
         {
-            chartPanen.Series.Clear();
-            chartPanen.ChartAreas.Clear();
-            chartPanen.ChartAreas.Add(new ChartArea("MainArea"));
-
-            Series series = new Series("PanenSeries");
-            series.ChartType = SeriesChartType.Column;
-
-            using (var conn = new NpgsqlConnection(Database.ConnString))
-            {
-                conn.Open();
-                string sql = @"SELECT t.nama_tanaman, SUM(p.hasil_panen_kg) AS total_hasil
-                               FROM panen p
-                               JOIN tanaman t ON p.id_tanaman = t.id_tanaman
-                               GROUP BY t.nama_tanaman";
-                using (var cmd = new NpgsqlCommand(sql, conn))
-                using (var reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        series.Points.AddXY(reader["nama_tanaman"].ToString(),
-                                            Convert.ToInt32(reader["total_hasil"]));
-                    }
-                }
-            }
-
-            chartPanen.Series.Add(series);
+            var repo = new PanenRepository(Database.ConnString);
+            dataGridView1.DataSource = repo.GetAll();   // tampilkan data panen biasa
         }
+
+        private void LoadLaporanPanen()
+        {
+            var repo = new PanenRepository(Database.ConnString);
+            dataGridView1.DataSource = repo.GetLaporanPanen();   // tampilkan data dari VIEW
+        }
+        private void btnLog_Click(object sender, EventArgs e)
+        {
+            if (btnLog.Text == "Lihat Log")
+            {
+                dataGridView1.DataSource = _repo.GetLogAktivitas();
+                btnLog.Text = "Kembali Data";
+            }
+            else
+            {
+                dataGridView1.DataSource = _repo.GetAll();
+                btnLog.Text = "Lihat Log";
+            }
+        }
+
     }
 }

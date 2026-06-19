@@ -1,4 +1,6 @@
-using projekakhir_pbo.Forms;
+using System;
+using System.Windows.Forms;
+using projekakhir_pbo;
 
 namespace projekakhir_pbo
 {
